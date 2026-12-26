@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Traceglass · Quote diagnostics</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="frame mast">
+      <strong class="brand">
+        <svg viewBox="0 0 34 32" fill="none" aria-hidden="true">
+          <path d="M4 7H17V15H30M11 15H17V24H24" stroke="currentColor" stroke-width="3"/>
+          <circle cx="4" cy="7" r="4" fill="currentColor"/><circle cx="30" cy="15" r="4" fill="currentColor"/>
+          <circle cx="24" cy="24" r="4" fill="currentColor"/><circle cx="10" cy="15" r="3" fill="currentColor"/>
+        </svg>
+        Traceglass
+      </strong>
+      <span class="divider"></span><span class="product">Quote diagnostics</span>
+      <span class="environment"><i></i> Synthetic traffic</span>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="intro" aria-label="Simulation">
+      <div><h1>Trace explorer</h1><p>Follow a support reference through a quote comparison.</p></div>
+      <form id="generator">
+        <select aria-label="Simulation scenario" id="scenario">
+          <option value="normal">All providers ready</option>
+          <option value="slow">Slow response</option>
+          <option value="declined">Business rejection</option>
+          <option value="network" selected>Network timeout</option>
+        </select>
+        <button type="submit" id="run">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2v12L14 8Z"/></svg>
+          <span>Run trace</span>
+        </button>
+      </form>
+    </section>
+    <p id="notice" role="status" hidden></p>
+
+    <div class="workspace">
+      <aside aria-label="Trace history" class="panel">
+        <div class="controls">
+          <div class="row">
+            <h2>Recent requests</h2>
+            <span id="count"></span>
+            <button type="button" class="icon" id="refresh" aria-label="Refresh traces" title="Refresh traces">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M17 8a7 7 0 1 0 0 5M17 3v5h-5"/>
+              </svg>
+            </button>
+          </div>
+          <label class="search">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 5 5"/></svg>
+            <input type="search" id="query" placeholder="Find reference or trace ID" aria-label="Find reference or trace ID" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <div id="filters" role="group" aria-label="Outcome">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="normal" aria-pressed="false">OK</button>
+            <button type="button" data-filter="slow" aria-pressed="false">Slow</button>
+            <button type="button" data-filter="declined" aria-pressed="false">Declined</button>
+            <button type="button" data-filter="network" aria-pressed="false">Network</button>
+          </div>
+        </div>
+        <div id="history" role="group" aria-label="Matching requests"></div>
+        <div id="noHits" hidden>No matching requests. <button type="button" id="reset">Clear filters</button></div>
+      </aside>
+
+      <section class="panel investigation" aria-label="Trace details">
+        <p id="empty">Loading recent requests…</p>
+        <div id="details" hidden>
+          <div class="summary">
+            <div class="row">
+              <h2 id="reference" tabindex="-1"></h2>
+              <span id="outcome"></span>
+              <dl class="measures">
+                <div><dt>Duration</dt><dd id="duration"></dd></div>
+                <div><dt>Offers</dt><dd id="offers"></dd></div>
+              </dl>
+            </div>
+            <p id="explanation"></p>
+          </div>
+
+          <section class="timeline">
+            <div class="row">
+              <h3>Span waterfall</h3>
+              <span class="counter" id="spanCount"></span>
+              <span class="hint">Select a span to inspect</span>
+            </div>
+            <div class="spanRow axis">
+              <span>Operation</span>
+              <div id="scale"></div>
+              <span>Time</span>
+            </div>
+            <div id="waterfall" role="group" aria-label="Request spans"></div>
+          </section>
+
+          <section class="inspector" aria-label="Selected event">
+            <div class="row">
+              <h3 id="operation"></h3>
+              <span id="code"></span>
+              <span class="redaction">
+                <svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="m9 1 6 2v5c0 4-3 7-6 8-3-1-6-4-6-8V3Z"/><path d="m6 8 2 2 4-4"/>
+                </svg>
+                <span id="suppressed"></span>
+              </span>
+            </div>
+            <dl id="metadata"></dl>
+            <div class="identity">
+              <span>Trace ID</span><code id="traceId"></code>
+              <button type="button" class="icon" id="copy" aria-label="Copy trace ID" title="Copy trace ID">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="7" y="7" width="10" height="11" rx="2"/><path d="M12 4V2H3v11h1"/>
+                </svg>
+              </button>
+              <span id="copyStatus" role="status"></span>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+    <footer>Times in UTC · The last 36 completed requests are held in memory.</footer>
+  </main>
+</body>
+</html>

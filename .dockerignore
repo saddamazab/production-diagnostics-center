@@ -1,0 +1,6 @@
+*
+!*.cs
+!Diagnostics.csproj
+!index.html
+!style.css
+!app.js
