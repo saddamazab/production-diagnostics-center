@@ -100,6 +100,18 @@ class TraceTests(unittest.TestCase):
                 self.assertEqual(summary["offers"], offers)
                 self.assertEqual(self.call("/api/traces/" + summary["reference"]), report)
 
+    def test_waterfall_lists_parents_before_children_regardless_of_finish_order(self):
+        for scenario in ("slow", "normal"):
+            spans = self.simulate(scenario)["spans"]
+            self.assertIsNone(spans[0]["parentId"])
+            self.assertEqual("Quote request", spans[0]["operation"])
+            seen = {spans[0]["id"]}
+            for span in spans[1:]:
+                self.assertIn(span["parentId"], seen)
+                seen.add(span["id"])
+            calls = [s["operation"] for s in spans if s["operation"].endswith(" API")]
+            self.assertEqual(["Atlas API", "Willow API", "Ember API"], calls)
+
     def test_shared_parent_and_overlapping_provider_work(self):
         report = self.simulate("slow")
         spans = report["spans"]

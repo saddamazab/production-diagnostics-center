@@ -7,7 +7,9 @@ public sealed class Capture(string reference)
 {
     public string Reference { get; } = reference;
     public DateTime StartedUtc { get; set; }
-    public ConcurrentQueue<Span> Completed { get; } = new();
+    private int sequence;
+    public int NextSequence() => Interlocked.Increment(ref sequence);
+    public ConcurrentQueue<(int Order, Span Value)> Completed { get; } = new();
 }
 
 public sealed class Telemetry : IDisposable
@@ -33,6 +35,9 @@ public sealed class Telemetry : IDisposable
         var activity = source.StartActivity(operation, kind)
             ?? throw new InvalidOperationException("The lab listener is unavailable.");
         activity.SetCustomProperty("capture", capture);
+        // A child can start within the same 0.01 ms as its parent and finish first.
+        // Capture launch order before returning control to any child operation.
+        activity.SetCustomProperty("sequence", capture.NextSequence());
         if (activity.ParentSpanId == default) capture.StartedUtc = activity.StartTimeUtc;
         return activity;
     }
@@ -80,7 +85,7 @@ public sealed class Telemetry : IDisposable
             evt.Tags.ToDictionary(t => t.Key, t => (int)t.Value!),
             (int)activity.GetTagItem("lab.redacted")!);
 
-        capture.Completed.Enqueue(span);
+        capture.Completed.Enqueue(((int)activity.GetCustomProperty("sequence")!, span));
         log.Log(outcome == "network" ? LogLevel.Warning : LogLevel.Information,
             "Support {Reference} trace {TraceId} span {SpanId} {Operation} {Code} {DurationMs} ms suppressed {Redacted}",
             capture.Reference, activity.TraceId.ToHexString(), span.Id, span.Operation,

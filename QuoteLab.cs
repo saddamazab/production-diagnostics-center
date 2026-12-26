@@ -40,7 +40,8 @@ public sealed class QuoteLab(Telemetry telemetry, TraceBuffer buffer) : IDisposa
             }
 
             token.ThrowIfCancellationRequested();
-            var spans = capture.Completed.OrderBy(s => s.StartMs).ToArray();
+            var spans = capture.Completed.OrderBy(entry => entry.Order)
+                .Select(entry => entry.Value).ToArray();
             var rootSpan = spans.Single(s => s.ParentId is null);
             var dependencies = spans.Where(s => s.Operation.EndsWith(" API", StringComparison.Ordinal)).ToArray();
             var focus = dependencies.FirstOrDefault(s => s.Outcome != "ok") ??
